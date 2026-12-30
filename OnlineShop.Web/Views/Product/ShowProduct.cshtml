@@ -1,13 +1,44 @@
 ﻿@using OnlineShop.Application.Services.Interfaces
 @using OnlineShop.Domain.Models.Products
+@using OnlineShop.Domain.ViewModels.Product.Ratings
 @inject IProductService productService
 @model Product
 @{
     ViewData["Title"] = Model.Title;
+    string pageUrl = $"{SiteSetting.SiteAddress}/p/{Model.Id}";
+
+}
+@{
+    ProductRatingViewModel ratings = ViewBag.ProductRatings as ProductRatingViewModel;
 }
 @section Header
 {
     <link rel="canonical" href="@SiteSetting.SiteAddress/Product/@Model.Slug">
+    <meta name="description" content="@Model.ShortDescription" />
+    <meta name="robots" content="index, follow" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" value="فروشگاه آنلاین">
+    <meta property="og:title" content="@Model.Title">
+    <meta property="og:description" content="@Model.ShortDescription">
+    <meta property="og:url" content="@pageUrl">
+    <meta property="og:image" content="@SiteSetting.SiteAddress/ProductImages/@Model.ImageName">
+    <meta property="og:image:url" content="/img/course/بوت_کمپ_asp.net_core.jpg">
+    <meta property="og:image:width" content="700">
+    <meta property="og:image:height" content="500">
+    <meta property="og:image:alt" content="@Model.Title">
+    <meta property="og:image:type" content="image/jpg">
+    <meta property="og:locale" content="fa_IR">
+
+    <meta name="twitter:description" content="@Model.ShortDescription">
+    <meta name="twitter:image" content="@SiteSetting.SiteAddress/ProductImages/@Model.ImageName">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="@Model.Title">
+    <meta name="twitter:site" content="">
+
+    @* <meta name="theme-color" content="#ffffff"/>
+    <link rel="icon" href="/favicon.ico" sizes="any"/>
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png"/> *@
 }
 <main class="page-content">
     <div class="container">
@@ -183,7 +214,7 @@
                 <div class="col-xl-3 col-lg-4">
                     <div class="product-seller-info ui-box" style="margin-bottom:10px">
                         <p style="text-align:center;margin:15px">
-                            @SiteSetting.SiteAddress/p/@Model.Id
+                            @pageUrl
                         </p>
                     </div>
                     <!-- start of product-seller-info -->
@@ -255,7 +286,9 @@
                         @if (Model.Count >= 1)
                         {
                             <div class="product-seller--add-to-cart">
-                                <a href="#" class="btn btn-primary w-100" data-toast="" data-toast-type="success" data-toast-color="green" data-toast-position="topRight" data-toast-icon="ri-check-fill" data-toast-title="موفق!" data-toast-message="به سبد اضافه شد!">
+                                <a asp-controller="ShopCart"
+                                   asp-action="AddToCart"
+                                   asp-route-id="@Model.Id" class="btn btn-primary w-100" data-toast="" data-toast-type="success" data-toast-color="green" data-toast-position="topRight" data-toast-icon="ri-check-fill" data-toast-title="موفق!" data-toast-message="به سبد اضافه شد!">
                                     افزودن به سبد خرید
                                 </a>
                             </div>
@@ -417,7 +450,7 @@
                 <div class="product-tab-content product-comments tab-content border-bottom pb-2 mb-4" id="scrollspyHeading4">
                     <div class="product-tab-title mb-0">
                         <h2>امتیاز و دیدگاه کاربران</h2>
-                        <h3 class="subtitle">Samsung Galaxy M31 SM-M315F/DSN Dual SIM 128GB Mobile Phone</h3>
+                        <h3 class="subtitle">@Model.Title</h3>
                     </div>
                     <div class="row">
                         <div class="col-xl-3 col-lg-4 col-md-5 mb-3">
@@ -425,74 +458,37 @@
                                 <!-- start of comments-sidebar -->
                                 <div class="comments-sidebar">
                                     <div class="comments-sidebar-rating">
-                                        <div class="comments-sidebar-rating-main me-2">۴.۱</div>
-                                        <div class="comments-sidebar-rating-desc">از ۵</div>
+                                        <div class="comments-sidebar-rating-main me-2">@ratings.TotalAverage.ToString("F1")</div>
+                                        <div class="comments-sidebar-rating-desc">از 5</div>
                                     </div>
                                     <div class="comments-sidebar-rating-bottom">
                                         <div class="stars-container justify-content-end">
-                                            <div class="stars-text ms-2">از مجموع ۹۴۰ امتیاز</div>
+                                            <div class="stars-text ms-2">از مجموع @ratings.CommentCount نظر</div>
                                             <div class="stars">
-                                                <div class="stars-val" style="width: 70%;"></div>
+                                                <div class="stars-val" style="width: @(ratings.TotalAveragePercent)%;"></div>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="content-expert-rating mt-4">
-                                        <div class="mb-3">
-                                            <div class="content-expert-rating-title">کیفیت ساخت</div>
-                                            <div class="content-expert-rating-value-wrapper">
-                                                <div class="content-expert-rating-value" style="width: 90%;">
+                                        @foreach (var item in ratings.Criterias)
+                                        {
+                                            <div class="mb-3">
+                                                <div class="content-expert-rating-title">@item.Title</div>
+                                                <div class="content-expert-rating-value-wrapper">
+                                                    <div class="content-expert-rating-value" style="width: @(item.AveragePercent)%;"></div>
+                                                    <div class="content-expert-rating-value-label">@item.Average.ToString("0.#")</div>
                                                 </div>
-                                                <div class="content-expert-rating-value-label">۴.۱</div>
                                             </div>
-                                        </div>
-                                        <div class="mb-3">
-                                            <div class="content-expert-rating-title">
-                                                ارزش خرید به نسبت قیمت
-                                            </div>
-                                            <div class="content-expert-rating-value-wrapper">
-                                                <div class="content-expert-rating-value" style="width: 90%;">
-                                                </div>
-                                                <div class="content-expert-rating-value-label">۴.۱</div>
-                                            </div>
-                                        </div>
-                                        <div class="mb-3">
-                                            <div class="content-expert-rating-title">نوآوری</div>
-                                            <div class="content-expert-rating-value-wrapper">
-                                                <div class="content-expert-rating-value" style="width: 90%;">
-                                                </div>
-                                                <div class="content-expert-rating-value-label">۴.۱</div>
-                                            </div>
-                                        </div>
-                                        <div class="mb-3">
-                                            <div class="content-expert-rating-title">امکانات و قابلیت ها</div>
-                                            <div class="content-expert-rating-value-wrapper">
-                                                <div class="content-expert-rating-value" style="width: 90%;">
-                                                </div>
-                                                <div class="content-expert-rating-value-label">۴.۱</div>
-                                            </div>
-                                        </div>
-                                        <div class="mb-3">
-                                            <div class="content-expert-rating-title">سهولت استفاده</div>
-                                            <div class="content-expert-rating-value-wrapper">
-                                                <div class="content-expert-rating-value" style="width: 90%;">
-                                                </div>
-                                                <div class="content-expert-rating-value-label">۴.۱</div>
-                                            </div>
-                                        </div>
-                                        <div class="mb-3">
-                                            <div class="content-expert-rating-title">طراحی و ظاهر</div>
-                                            <div class="content-expert-rating-value-wrapper">
-                                                <div class="content-expert-rating-value" style="width: 90%;">
-                                                </div>
-                                                <div class="content-expert-rating-value-label">۴.۱</div>
-                                            </div>
-                                        </div>
+                                        }
                                     </div>
                                     <div class="mb-2">دیدگاه خود را درباره این کالا بیان کنید</div>
-                                    <a asp-action="AddComment" asp-route-id="@Model.Id" class="btn btn-block btn-outline-primary">
-                                        افزودن
-                                        دیدگاه
-                                    </a>
+                                    @if (User.Identity.IsAuthenticated)
+                                    {
+                                        <a asp-action="AddComment" asp-route-id="@Model.Id" class="btn btn-block btn-outline-primary">
+                                            افزودن
+                                            دیدگاه
+                                        </a>
+                                    }
                                 </div>
                                 <!-- end of comments-sidebar -->
                             </div>
@@ -512,194 +508,7 @@
                             </div>
                             <!-- end of filter-comments -->
                             <!-- start of comments -->
-                            <div class="comments">
-                                <!-- start of comment -->
-                                <div class="comment">
-                                    <div class="comment-header">
-                                        <span>۱۵ تیر ۱۴۰۰</span>
-                                        <span>امیر محمد اکبرپور</span>
-                                    </div>
-                                    <div class="comment-body">
-                                        <p>
-                                            گوشی مناسبی هست نسبت به قیمتش من خودم با ایفون X مقایسه کردم که در
-                                            بعضی از برنامه ها عقب میموند بسیار گوشی خوبی هست در کل
-                                        </p>
-                                        <ul>
-                                            <li class="comment-evaluation positive">دوربین قوی</li>
-                                            <li class="comment-evaluation positive">باتری 6000</li>
-                                            <li class="comment-evaluation positive">خوش دست</li>
-                                            <li class="comment-evaluation positive">
-                                                مناسب برای کار های حدودا
-                                                سنگین و بالاتر
-                                            </li>
-                                            <li class="comment-evaluation negative">
-                                                حسگر اثر انگشت کمی ضعیفه
-                                            </li>
-                                        </ul>
-                                    </div>
-                                    <div class="comment-footer">
-                                        <span class="me-2">آیا این دیدگاه برایتان مفید بود؟</span>
-                                        <button class="comment-like">۷</button>
-                                        <button class="comment-dislike">۲</button>
-                                    </div>
-                                </div>
-                                <!-- end of comment -->
-                                <!-- start of comment -->
-                                <div class="comment">
-                                    <div class="comment-header">
-                                        <span>۱۵ تیر ۱۴۰۰</span>
-                                        <span>امیر محمد اکبرپور</span>
-                                    </div>
-                                    <div class="comment-body">
-                                        <p>
-                                            گوشی مناسبی هست نسبت به قیمتش من خودم با ایفون X مقایسه کردم که در
-                                            بعضی از برنامه ها عقب میموند بسیار گوشی خوبی هست در کل
-                                        </p>
-                                        <ul>
-                                            <li class="comment-evaluation positive">دوربین قوی</li>
-                                            <li class="comment-evaluation positive">باتری 6000</li>
-                                            <li class="comment-evaluation positive">خوش دست</li>
-                                            <li class="comment-evaluation positive">
-                                                مناسب برای کار های حدودا
-                                                سنگین و بالاتر
-                                            </li>
-                                            <li class="comment-evaluation negative">
-                                                حسگر اثر انگشت کمی ضعیفه
-                                            </li>
-                                        </ul>
-                                    </div>
-                                    <div class="comment-footer">
-                                        <span class="me-2">آیا این دیدگاه برایتان مفید بود؟</span>
-                                        <button class="comment-like">۷</button>
-                                        <button class="comment-dislike">۲</button>
-                                    </div>
-                                </div>
-                                <!-- end of comment -->
-                                <!-- start of comment -->
-                                <div class="comment">
-                                    <div class="comment-header">
-                                        <span>۱۵ تیر ۱۴۰۰</span>
-                                        <span>امیر محمد اکبرپور</span>
-                                    </div>
-                                    <div class="comment-body">
-                                        <p>
-                                            گوشی مناسبی هست نسبت به قیمتش من خودم با ایفون X مقایسه کردم که در
-                                            بعضی از برنامه ها عقب میموند بسیار گوشی خوبی هست در کل
-                                        </p>
-                                        <ul>
-                                            <li class="comment-evaluation positive">دوربین قوی</li>
-                                            <li class="comment-evaluation positive">باتری 6000</li>
-                                            <li class="comment-evaluation positive">خوش دست</li>
-                                            <li class="comment-evaluation positive">
-                                                مناسب برای کار های حدودا
-                                                سنگین و بالاتر
-                                            </li>
-                                            <li class="comment-evaluation negative">
-                                                حسگر اثر انگشت کمی ضعیفه
-                                            </li>
-                                        </ul>
-                                    </div>
-                                    <div class="comment-footer">
-                                        <span class="me-2">آیا این دیدگاه برایتان مفید بود؟</span>
-                                        <button class="comment-like">۷</button>
-                                        <button class="comment-dislike">۲</button>
-                                    </div>
-                                </div>
-                                <!-- end of comment -->
-                                <!-- start of comment -->
-                                <div class="comment">
-                                    <div class="comment-header">
-                                        <span>۱۵ تیر ۱۴۰۰</span>
-                                        <span>امیر محمد اکبرپور</span>
-                                    </div>
-                                    <div class="comment-body">
-                                        <p>
-                                            گوشی مناسبی هست نسبت به قیمتش من خودم با ایفون X مقایسه کردم که در
-                                            بعضی از برنامه ها عقب میموند بسیار گوشی خوبی هست در کل
-                                        </p>
-                                        <ul>
-                                            <li class="comment-evaluation positive">دوربین قوی</li>
-                                            <li class="comment-evaluation positive">باتری 6000</li>
-                                            <li class="comment-evaluation positive">خوش دست</li>
-                                            <li class="comment-evaluation positive">
-                                                مناسب برای کار های حدودا
-                                                سنگین و بالاتر
-                                            </li>
-                                            <li class="comment-evaluation negative">
-                                                حسگر اثر انگشت کمی ضعیفه
-                                            </li>
-                                        </ul>
-                                    </div>
-                                    <div class="comment-footer">
-                                        <span class="me-2">آیا این دیدگاه برایتان مفید بود؟</span>
-                                        <button class="comment-like">۷</button>
-                                        <button class="comment-dislike">۲</button>
-                                    </div>
-                                </div>
-                                <!-- end of comment -->
-                                <!-- start of comment -->
-                                <div class="comment">
-                                    <div class="comment-header">
-                                        <span>۱۵ تیر ۱۴۰۰</span>
-                                        <span>امیر محمد اکبرپور</span>
-                                    </div>
-                                    <div class="comment-body">
-                                        <p>
-                                            گوشی مناسبی هست نسبت به قیمتش من خودم با ایفون X مقایسه کردم که در
-                                            بعضی از برنامه ها عقب میموند بسیار گوشی خوبی هست در کل
-                                        </p>
-                                        <ul>
-                                            <li class="comment-evaluation positive">دوربین قوی</li>
-                                            <li class="comment-evaluation positive">باتری 6000</li>
-                                            <li class="comment-evaluation positive">خوش دست</li>
-                                            <li class="comment-evaluation positive">
-                                                مناسب برای کار های حدودا
-                                                سنگین و بالاتر
-                                            </li>
-                                            <li class="comment-evaluation negative">
-                                                حسگر اثر انگشت کمی ضعیفه
-                                            </li>
-                                        </ul>
-                                    </div>
-                                    <div class="comment-footer">
-                                        <span class="me-2">آیا این دیدگاه برایتان مفید بود؟</span>
-                                        <button class="comment-like">۷</button>
-                                        <button class="comment-dislike">۲</button>
-                                    </div>
-                                </div>
-                                <!-- end of comment -->
-                                <!-- start of comment -->
-                                <div class="comment">
-                                    <div class="comment-header">
-                                        <span>۱۵ تیر ۱۴۰۰</span>
-                                        <span>امیر محمد اکبرپور</span>
-                                    </div>
-                                    <div class="comment-body">
-                                        <p>
-                                            گوشی مناسبی هست نسبت به قیمتش من خودم با ایفون X مقایسه کردم که در
-                                            بعضی از برنامه ها عقب میموند بسیار گوشی خوبی هست در کل
-                                        </p>
-                                        <ul>
-                                            <li class="comment-evaluation positive">دوربین قوی</li>
-                                            <li class="comment-evaluation positive">باتری 6000</li>
-                                            <li class="comment-evaluation positive">خوش دست</li>
-                                            <li class="comment-evaluation positive">
-                                                مناسب برای کار های حدودا
-                                                سنگین و بالاتر
-                                            </li>
-                                            <li class="comment-evaluation negative">
-                                                حسگر اثر انگشت کمی ضعیفه
-                                            </li>
-                                        </ul>
-                                    </div>
-                                    <div class="comment-footer">
-                                        <span class="me-2">آیا این دیدگاه برایتان مفید بود؟</span>
-                                        <button class="comment-like">۷</button>
-                                        <button class="comment-dislike">۲</button>
-                                    </div>
-                                </div>
-                                <!-- end of comment -->
-                            </div>
+                            @await Component.InvokeAsync("Comment", new { ProductId = Model.Id })
                             <!-- end of comments -->
                         </div>
                     </div>
@@ -755,7 +564,9 @@
                             <span class="price-value">@Model.Price.ToString("#,0")</span>
                             <span class="currency ms-1">تومان</span>
                         </div>
-                        <a href="#" class="btn btn-block btn-primary fw-bold">
+                        <a asp-controller="ShopCart"
+                           asp-action="AddToCart"
+                        asp-route-id="@Model.Id" class="btn btn-block btn-primary fw-bold">
                             افزودن به
                             سبد خرید
                         </a>
@@ -770,7 +581,54 @@
     <!-- start of add-question-modal -->
     <!-- end of add-question-modal -->
     <!-- start of share-modal -->
+    <!-- start of share-modal -->
+    <div class="remodal remodal-xs" data-remodal-id="share-modal" data-remodal-options="hashTracking: false">
+        <div class="remodal-header">
+            <div class="remodal-title">اشتراک‌گذاری</div>
+            <button data-remodal-action="close" class="remodal-close"></button>
+        </div>
+        <div class="remodal-content">
+            <div class="text-muted fs-7 fw-bold mb-3">
+                با استفاده از روش‌های زیر می‌توانید این صفحه را با دوستان خود به اشتراک بگذارید.
+            </div>
+            <div class="d-flex align-items-center border-top border-bottom py-3 mb-3">
+                <div class="widget flex-grow-1 border-0 p-0 me-2">
+                    <div class="widget-content widget-socials">
+                        <ul class="align-items-center">
+                            <li>
+                                <a href="https://www.facebook.com/sharer/sharer.php?u=@pageUrl" class="d-inline-flex"><i class="ri-facebook-circle-fill"></i></a>
+                            </li>
+                            <li><a href="#" class="d-inline-flex"><i class="ri-instagram-fill"></i></a></li>
+                            <li><a href="https://x.com/intent/tweet?url=@pageUrl" class="d-inline-flex"><i class="ri-twitter-fill"></i></a></li>
+                            <li><a href="https://t.me/share/url?url=@pageUrl" class="d-inline-flex"><i class="ri-telegram-fill"></i></a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="btn btn-sm btn-primary copy-url-btn" data-copy="@pageUrl">
+                    کپی لینک
+                </div>
+            </div>
+            <div class="text-dark fs-7 fw-bold mb-3">جایزه شما</div>
+            <div class="d-flex justify-content-between">
+                <div class="text-muted fs-7 fw-bold">
+                    با دعوت دوستانتان، پس از اولین خریدشان، کدتخفیف و امتیاز هدیه بگیرید.
+                </div>
+                <img src="/theme-assets/images/theme/club.svg" width="100" alt="">
+            </div>
+        </div>
+    </div>
+    <!-- end of share-modal -->
     <!-- end of share-modal -->
     <!-- start of quick-view-modal -->
     <!-- end of quick-view-modal -->
 </main>
+
+@section Scripts {
+    <script>
+        function vote(id, vote) {
+            $.get("/Product/VoteComment/" + id + "?vote=" + vote, function(res) {
+                $("#comment_vote_" + id).html(res);
+            });
+        }
+    </script>
+}

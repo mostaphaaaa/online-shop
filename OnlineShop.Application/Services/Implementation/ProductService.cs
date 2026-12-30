@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 using OnlineShop.Application.Convertors;
 using OnlineShop.Application.Generator;
 using OnlineShop.Application.Mapper;
@@ -8,6 +9,7 @@ using OnlineShop.Domain.Contracts;
 using OnlineShop.Domain.Models.Products;
 using OnlineShop.Domain.Models.Users;
 using OnlineShop.Domain.ViewModels.Product;
+using OnlineShop.Domain.ViewModels.Product.Ratings;
 using System;
 using System.Collections.Generic;
 using System.Security.Claims;
@@ -278,7 +280,7 @@ namespace OnlineShop.Application.Services.Implementation
 
         public async Task SoftDeleteProduct(int productId)
         {
-            var product=await _productRepository.GetByIdAsync(productId);
+            var product = await _productRepository.GetByIdAsync(productId);
             product.IsDelete = true;
             product.DeleteDate = DateTime.Now;
             await _productRepository.SaveAsync();
@@ -309,20 +311,139 @@ namespace OnlineShop.Application.Services.Implementation
             return await _productRepository.GetProductsByCategoryId(groupId);
         }
 
-        public async Task CreateProductCommentAsync(CreateCommentViewModel comment, int currentUserId)
-        {     
+        public async Task CreateProductCommentAsync(int Quality, int Innovation, int EaseOfUse, int Design, int Features, int BuyValue
+            , CreateCommentViewModel comment, int currentUserId, string? advantages, string? disadvantages)
+        {
 
             var productComment = new ProductComment()
             {
-                CreateDate=DateTime.Now,
-                IsDelete=false,
-                ProductId=comment.ProductId,
-                Text=comment.Text,
-                Title=comment.Title,
-                UserId=currentUserId
+                CreateDate = DateTime.Now,
+                IsDelete = false,
+                ProductId = comment.ProductId,
+                Text = comment.Text,
+                Title = comment.Title,
+                UserId = currentUserId
             };
 
             await _productRepository.AddProductCommentAsync(productComment);
+
+            if (!string.IsNullOrEmpty(advantages))
+            {
+                foreach (var advantage in advantages.Split(','))
+                {
+                    await _productRepository.AddCommentEvaluationAsync(new Comment_Evaluation()
+                    {
+                        CommentId = productComment.Id,
+                        Value = advantage,
+                        Weakness = false,
+                    });
+                }
+            }
+            if (!string.IsNullOrEmpty(disadvantages))
+            {
+                foreach (var disadvantage in disadvantages.Split(','))
+                {
+                    await _productRepository.AddCommentEvaluationAsync(new Comment_Evaluation()
+                    {
+                        CommentId = productComment.Id,
+                        Value = disadvantage,
+                        Weakness = true,
+                    });
+                }
+            }
+
+            #region Save Criterias
+            await _productRepository.AddCommentCriteriaAsync(new Comment_Criteria_Rating()
+            {
+                CommentId = productComment.Id,
+                CriteriaId = 1,
+                Score = Quality
+            },
+            new Comment_Criteria_Rating()
+            {
+                CommentId = productComment.Id,
+                CriteriaId = 2,
+                Score = Innovation
+            },
+            new Comment_Criteria_Rating()
+            {
+                CommentId = productComment.Id,
+                CriteriaId = 3,
+                Score = EaseOfUse
+            },
+            new Comment_Criteria_Rating()
+            {
+                CommentId = productComment.Id,
+                CriteriaId = 4,
+                Score = Design
+            },
+            new Comment_Criteria_Rating()
+            {
+                CommentId = productComment.Id,
+                CriteriaId = 5,
+                Score = Features
+            },
+            new Comment_Criteria_Rating()
+            {
+                CommentId = productComment.Id,
+                CriteriaId = 6,
+                Score = BuyValue
+            });
+            #endregion
+
+        }
+
+        public async Task<IEnumerable<ProductComment>> GetProductComments(int productId)
+        {
+          return  await _productRepository.GetProductCommentsAsync(productId);
+        }
+
+        public async Task CommentVote(int commentId, int userId, bool vote)
+        {
+            await _productRepository.CommentVoteAsync(commentId, userId, vote, userId);
+        }
+
+        public async Task<IEnumerable<CommentVote>> GetCommentVotesById(int commentId)
+        {
+            return await _productRepository.GetCommentVotesByIdAsync(commentId);
+        }
+
+        public async Task SaveChanges()
+        {
+            await _productRepository.SaveAsync();
+        }
+
+        public async Task<ProductRatingViewModel> GetProductRatingAsync(int productId)
+        {
+            var commentCount = await _productRepository.CommentsCountAsync(productId);
+            var criterias = await _productRepository.GetCriteriaRatingsAsync(productId);
+
+            foreach(var item in criterias)
+            {
+                if(item.CountScores!=0)
+                {
+                    item.Average =(float) item.SumScores / item.CountScores;
+                    item.AveragePercent = (int)Math.Round(item.Average * 100 / 5);
+                }
+                
+            }
+
+            int totalSum = criterias.Sum(s => s.SumScores);
+            int totalCount = criterias.Sum(c => c.CountScores);
+            float totalAverage = 0;
+            if(totalCount!=0)
+            {
+                totalAverage = (float)totalSum / totalCount;
+            }
+            int totalAveragePercent = (int)Math.Round(totalAverage * 100 / 5);
+
+            return new ProductRatingViewModel()
+            {
+                TotalAverage=totalAverage,
+                CommentCount=commentCount,
+                Criterias=criterias,
+                TotalAveragePercent=totalAveragePercent
+            };
         }
     }
 }

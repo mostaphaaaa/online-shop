@@ -1,5 +1,6 @@
 ﻿using OnlineShop.Domain.Models.Products;
 using OnlineShop.Domain.ViewModels.Product;
+using OnlineShop.Domain.ViewModels.Product.Ratings;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -34,6 +35,20 @@ namespace OnlineShop.Domain.Contracts
         Task<bool> IsExistSlugAsync(string slug);
 
         Task AddProductCommentAsync(ProductComment productComment);
+        Task AddCommentEvaluationAsync(Comment_Evaluation comment_Evaluation);
+        Task<IEnumerable<ProductComment>> GetProductCommentsAsync(int productId);
+        Task CommentVoteAsync(int id, int userId, bool vote,int currentUserId);
 
+        Task <IEnumerable<CommentVote>> GetCommentVotesByIdAsync(int id);
+        Task AddCommentCriteriaAsync(Comment_Criteria_Rating rating1,
+            Comment_Criteria_Rating rating2,
+            Comment_Criteria_Rating rating3,
+            Comment_Criteria_Rating rating4,
+            Comment_Criteria_Rating rating5,
+            Comment_Criteria_Rating rating6
+            );
+
+        Task<int> CommentsCountAsync(int productId);
+        Task <List<CriteriaViewModel>> GetCriteriaRatingsAsync(int productId);
     }
 }

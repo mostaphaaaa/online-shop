@@ -30,5 +30,40 @@ namespace OnlineShop.Application.Convertors
             PersianDateTime persianDateTime = PersianDateTime.Parse(date);
             return persianDateTime.ToDateTime();
         }
+
+        public static string GetDateNow(this DateTime date)
+        {
+            var pc = new PersianCalendar();
+            var now = date;
+
+            string[] months =
+            {
+                "فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"
+            };
+
+            int day=pc.GetDayOfMonth(now);
+            int month=pc.GetMonth(now);
+            int year=pc.GetYear(now);
+
+            return $"{day}  {months[month-1]} {year}";
+
+        }
+        public static string GetDateWhitParameter( DateTime date)
+        {
+            var pc = new PersianCalendar();
+            var now = date;
+
+            string[] months =
+            {
+                "فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"
+            };
+
+            int day=pc.GetDayOfMonth(now);
+            int month=pc.GetMonth(now);
+            int year=pc.GetYear(now);
+
+            return $"{day}  {months[month-1]} {year}";
+
+        }
     }
 }

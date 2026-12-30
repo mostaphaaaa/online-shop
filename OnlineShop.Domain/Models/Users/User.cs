@@ -1,6 +1,7 @@
 ﻿using OnlineShop.Domain.Models.Common;
 using OnlineShop.Domain.Models.Products;
 using OnlineShop.Domain.Models.Roles;
+using OnlineShop.Domain.Models.Orders;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -30,6 +31,8 @@ namespace OnlineShop.Domain.Models.Users
         public ICollection<UserAddress>? Addresses { get; set; }
         public ICollection<UserInRoles>? UserInRoles { get; set; }
         public ICollection<ProductComment>? ProductComments { get; set; }
+        public ICollection<CommentVote>? CommentVotes { get; set; }
+        public ICollection<Order>? Orders { get; set; }
         #endregion
     }
 }

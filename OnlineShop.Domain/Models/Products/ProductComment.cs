@@ -29,5 +29,11 @@ namespace OnlineShop.Domain.Models.Products
         public User? User { get; set; }
         [ForeignKey("ProductId")]
         public Product? Product { get; set; }
+
+        public List<Comment_Evaluation>? Comment_Evaluations { get; set; }
+        public List<Comment_Criteria_Rating>? Comment_Criteria_Ratings { get; set; }
+        public List<CommentVote>? CommentVotes { get; set; }
+
+
     }
 }

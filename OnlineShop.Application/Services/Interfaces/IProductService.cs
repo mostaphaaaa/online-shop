@@ -1,5 +1,6 @@
 ﻿using OnlineShop.Domain.Models.Products;
 using OnlineShop.Domain.ViewModels.Product;
+using OnlineShop.Domain.ViewModels.Product.Ratings;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -28,6 +29,14 @@ namespace OnlineShop.Application.Services.Interfaces
         Task<Product>GetProductBySlug(string slug);
         Task<bool> IsExistSlugAsync(string slug);
 
-        Task CreateProductCommentAsync(CreateCommentViewModel comment, int currentUserId);
+        Task CreateProductCommentAsync(int Quality, int Innovation, int EaseOfUse, int Design, int Features, int BuyValue, CreateCommentViewModel comment, int currentUserId,string? advantages,string? disadvantages);
+        Task<IEnumerable<ProductComment>> GetProductComments(int productId);
+
+        Task CommentVote(int commentId, int userId, bool vote);
+
+        
+        Task<IEnumerable<CommentVote>> GetCommentVotesById(int commentId);
+        Task<ProductRatingViewModel> GetProductRatingAsync(int productId);
+        Task SaveChanges();
     }
 }

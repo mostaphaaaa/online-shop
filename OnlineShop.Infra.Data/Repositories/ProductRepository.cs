@@ -2,6 +2,7 @@
 using OnlineShop.Domain.Contracts;
 using OnlineShop.Domain.Models.Products;
 using OnlineShop.Domain.ViewModels.Product;
+using OnlineShop.Domain.ViewModels.Product.Ratings;
 using OnlineShop.Infra.Data.Context;
 using System;
 using System.Collections.Generic;
@@ -107,9 +108,9 @@ namespace OnlineShop.Infra.Data.Repositories
             return _context.SaveChanges();
         }
 
-        public Task<int> SaveAsync()
+        public async Task<int> SaveAsync()
         {
-            return _context.SaveChangesAsync();
+            return await _context.SaveChangesAsync();
         }
 
         public Product Select(Expression<Func<Product, bool>> where)
@@ -237,6 +238,82 @@ namespace OnlineShop.Infra.Data.Repositories
         {
             await _context.ProductComments.AddAsync(productComment);
             await _context.SaveChangesAsync();
+        }
+
+        public async Task AddCommentEvaluationAsync(Comment_Evaluation comment_Evaluation)
+        {
+            await _context.Comment_Evaluations.AddAsync(comment_Evaluation);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<IEnumerable<ProductComment>> GetProductCommentsAsync(int productId)
+        {
+           return await _context.ProductComments
+                .Include(x=>x.User)
+                .Include(x=>x.Comment_Evaluations)
+                .Include(x=>x.CommentVotes)
+                .ThenInclude(x=>x.User)
+                .Where(c => c.ProductId == productId).ToListAsync();
+        }
+
+        public async Task CommentVoteAsync(int id, int userId, bool vote, int currentUserId)
+        {
+            var userVoteInComment = _context.CommentVotes
+                .FirstOrDefault(c => c.CommentId == id && c.UserId == currentUserId);
+            if (userVoteInComment == null)
+            {
+                _context.CommentVotes.Add(new CommentVote
+                {
+                    CommentId = id,
+                    UserId = currentUserId,
+                    Vote = vote,
+                    CreateDate = DateTime.Now
+                });
+
+            }
+            else
+            {
+                userVoteInComment.Vote = vote;
+            }
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<IEnumerable<CommentVote>> GetCommentVotesByIdAsync(int id)
+        {
+            return await _context.CommentVotes.Where(v=>v.CommentId == id).ToListAsync();
+        }
+
+        public async Task AddCommentCriteriaAsync(Comment_Criteria_Rating rating1,
+            Comment_Criteria_Rating rating2,
+            Comment_Criteria_Rating rating3,
+            Comment_Criteria_Rating rating4,
+            Comment_Criteria_Rating rating5,
+            Comment_Criteria_Rating rating6)
+        {
+            await _context.AddRangeAsync(rating1, rating2, rating3, rating4, rating5, rating6);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<int> CommentsCountAsync(int productId)
+        {
+            return await _context.ProductComments.Where(p => p.ProductId == productId && p.Comment_Criteria_Ratings.Any()).CountAsync();
+        }
+
+        public async Task<List<CriteriaViewModel>> GetCriteriaRatingsAsync(int productId)
+        {
+            return await _context.Comment_Criterias
+                .Where(c => c.IsActive)
+                .OrderBy(c=>c.DisplayOrder)
+                .Select(c => new CriteriaViewModel
+                {
+                    CriteriaId = c.Id,
+                    Title = c.Title,
+                    SumScores = c.Comment_Criteria_Ratings
+                    .Where(r => r.ProductComment.ProductId == productId)
+                    .Sum(r => r.Score),
+                    CountScores=c.Comment_Criteria_Ratings.Count(r=>r.ProductComment.ProductId==productId)
+                })
+                .ToListAsync();
         }
     }
 }

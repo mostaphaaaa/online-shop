@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using OnlineShop.Domain.Models.Ads;
 using OnlineShop.Domain.Models.Categories;
+using OnlineShop.Domain.Models.Orders;
 using OnlineShop.Domain.Models.Permission;
 using OnlineShop.Domain.Models.Products;
 using OnlineShop.Domain.Models.Roles;
@@ -42,6 +43,16 @@ namespace OnlineShop.Infra.Data.Context
         public DbSet<ProductGallery> ProductGalleries { get; set; }
         public DbSet<ProductTag> ProductTags { get; set; }
         public DbSet<ProductComment> ProductComments { get; set; }
+        public DbSet<Comment_Evaluation> Comment_Evaluations { get; set; }
+        public DbSet<Comment_Criteria> Comment_Criterias { get; set; }
+        public DbSet<Comment_Criteria_Rating> Comment_Criteria_Ratings { get; set; }
+        public DbSet<CommentVote> CommentVotes { get; set; }
+
+        #endregion
+
+        #region Order
+        public DbSet<Order> Orders { get; set; }
+        public DbSet<OrderDetail> OrderDetails { get; set; }
         #endregion
 
         #region Slider
@@ -59,6 +70,11 @@ namespace OnlineShop.Infra.Data.Context
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            foreach (var relationship in modelBuilder.Model.GetEntityTypes().SelectMany(e => e.GetForeignKeys()))
+            {
+                relationship.DeleteBehavior = DeleteBehavior.Restrict;
+            }
+
             #region Query Filters
             #endregion
             modelBuilder.ApplyConfigurationsFromAssembly(GetType().Assembly);

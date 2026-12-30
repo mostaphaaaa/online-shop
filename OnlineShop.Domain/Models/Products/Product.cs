@@ -1,5 +1,6 @@
 ﻿using OnlineShop.Domain.Models.Categories;
 using OnlineShop.Domain.Models.Common;
+using OnlineShop.Domain.Models.Orders;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -20,6 +21,8 @@ namespace OnlineShop.Domain.Models.Products
         public bool IsActive { get; set; }
         public int Count { get; set; }
 
+
+        //Relations
         [ForeignKey("CategoryId")]
         public Category? Category { get; set; }
         public ICollection<ProductColor>? ProductColors { get; set; }
@@ -27,5 +30,6 @@ namespace OnlineShop.Domain.Models.Products
         public ICollection<ProductGallery>? ProductGalleries  { get; set; }
         public ICollection<ProductTag>? ProductTags { get; set; }
         public ICollection<ProductComment>? ProductComments { get; set; }
+        public ICollection<OrderDetail>? OrderDetails { get; set; }
     }
 }

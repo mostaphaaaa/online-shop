@@ -1,0 +1,53 @@
+﻿@using System.Security.Claims
+@using OnlineShop.Application.Convertors
+@using OnlineShop.Domain.Models.Products
+@model IEnumerable<ProductComment>
+<div class="comments">
+    @foreach (var item in Model.OrderByDescending(o=>o.CreateDate))
+    {
+        <!-- start of comment -->
+        <div class="comment">
+            <div class="comment-header">
+                <span>@DateConvertor.GetDateWhitParameter(item.CreateDate)</span>
+
+                @{
+                    string name = item.User.UserName;
+                    if (item.User.FirstName != null || item.User.LastName != null)
+                    {
+                        name = item.User.FirstName + " " + item.User.LastName;
+                    }
+                }
+                <span>@name</span>
+            </div>
+            <div class="comment-body">
+                <h5>
+                    @item.Title
+                </h5>
+                <p>
+                    @item.Text
+                </p>
+                @if (item.Comment_Evaluations != null && item.Comment_Evaluations.Any())
+                {
+                    <ul>
+                        @foreach(var i in item.Comment_Evaluations.OrderBy(n=>n.Weakness))
+                        {
+                            <li class="comment-evaluation @((i.Weakness) ? "negative" : "positive")">@i.Value</li>
+                        }
+                    </ul>
+                }
+            </div>
+            @if(User.Identity.IsAuthenticated)
+            {
+                int currentUserId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier).Value.ToString());
+                var userComment = item.CommentVotes.FirstOrDefault(u => u.UserId == currentUserId);
+
+                <div class="comment-footer" id="comment_vote_@(item.Id)">
+                    <span class="me-2">آیا این دیدگاه برایتان مفید بود؟</span>
+                    <button class="comment-like @((userComment != null && userComment.Vote) ? "TrueVote" : "")" onclick="vote(@item.Id,true)">@item.CommentVotes.Count(c => c.Vote)</button>
+                    <button class="comment-dislike @((userComment != null && !userComment.Vote) ? "FalseVote" : "")" onclick="vote(@item.Id,false)">@item.CommentVotes.Count(c => !c.Vote)</button>
+                </div>
+            }
+        </div>
+        <!-- end of comment -->
+    }
+</div>

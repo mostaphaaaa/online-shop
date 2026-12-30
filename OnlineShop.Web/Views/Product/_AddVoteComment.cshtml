@@ -1,0 +1,6 @@
+﻿@using OnlineShop.Domain.Models.Products
+@model IEnumerable<CommentVote>
+
+<span class="me-2">آیا این دیدگاه برایتان مفید بود؟</span>
+<button class="comment-like @((ViewBag.Vote) ? "TrueVote" : "")" onclick="vote(@Model.First().CommentId,true)">@Model.Count(c => c.Vote)</button>
+<button class="comment-dislike @((!ViewBag.Vote) ? "FalseVote" : "")" onclick="vote(@Model.First().CommentId,false)">@Model.Count(c => !c.Vote)</button>
